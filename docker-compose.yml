@@ -1,0 +1,32 @@
+version: "3.8"
+services:
+  app:
+    build: .
+    container_name: php72-app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./:/var/www/html
+      - ./imagens:/var/www/html/imagens  
+    depends_on:
+      - postgres
+    restart: unless-stopped
+    command: bash -c "chown -R www-data:www-data /var/www/html/imagens && chmod -R 775 /var/www/html/imagens && apache2-foreground"
+
+  postgres:
+    image: postgres:13
+    container_name: php72-postgres
+    environment:
+      POSTGRES_DB: momento_esportivo
+      POSTGRES_USER: NAVAMAER
+      POSTGRES_PASSWORD: troque_esta_senha
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/initdb:/docker-entrypoint-initdb.d
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
